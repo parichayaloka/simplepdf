@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    name: Build Preview APK
+    name: Build SimplePDF APK
     runs-on: ubuntu-latest
 
     steps:
@@ -26,19 +26,21 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Expo & EAS CLI
-        uses: expo/expo-github-action@v8
-        with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
-
       - name: Install dependencies
         run: npm ci
 
-      - name: Build Android APK locally
-        run: eas build --local --non-interactive --platform android --profile preview --output ./SimplePDF.apk
-        env:
-          EAS_LOCAL_BUILD_SKIP_CLEANUP: 0
+      - name: Generate Android project (Prebuild)
+        run: npx expo prebuild --platform android --non-interactive --clean
+
+      - name: Build Release APK with Gradle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      # Optional: Rename APK to SimplePDF.apk for a cleaner download
+      - name: Rename APK
+        run: mv android/app/build/outputs/apk/release/app-release.apk ./SimplePDF.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v5
@@ -46,3 +48,18 @@ jobs:
           name: SimplePDF-apk
           path: ./SimplePDF.apk
           retention-days: 14
+
+      # -------------------------------------------------------------
+      # LATER: Uncomment below when you add your upload keystore
+      # to generate an AAB for Google Play.
+      # -------------------------------------------------------------
+      # - name: Build Release AAB with Gradle
+      #   working-directory: android
+      #   run: ./gradlew bundleRelease
+      #
+      # - name: Upload AAB Artifact
+      #   uses: actions/upload-artifact@v5
+      #   with:
+      #     name: SimplePDF-aab
+      #     path: android/app/build/outputs/bundle/release/app-release.aab
+      #     retention-days: 14
