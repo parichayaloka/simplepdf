@@ -20,7 +20,7 @@ export default function App() {
 
   // Handle PDF opened via Android "Open with" menu
   useEffect(() => {
-    const handleIncomingUrl = (url: string | null) => {
+    const handleIncomingUrl = (url: string | null | undefined) => {
       if (url && (url.startsWith('content://') || url.startsWith('file://'))) {
         setPdfUri(url);
         setFileName('Opened Document');
@@ -55,12 +55,12 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" />
 
       {/* Top Bar */}
       <View style={styles.header}>
         <Text style={styles.title} numberOfLines={1}>
-          {pdfUri ? fileName : 'CleanPDF Reader'}
+          {pdfUri ? fileName : 'SimplePDF'}
         </Text>
         <TouchableOpacity style={styles.openButton} onPress={pickPdfFile}>
           <Text style={styles.openButtonText}>{pdfUri ? 'Change' : 'Open PDF'}</Text>
@@ -97,7 +97,7 @@ export default function App() {
         <View style={styles.emptyState}>
           <Text style={styles.emptyTitle}>No PDF selected</Text>
           <Text style={styles.emptySubtitle}>
-            Tap "Open PDF" above or open any PDF from your file manager with CleanPDF.
+            Tap "Open PDF" above or open any PDF from your file manager with SimplePDF.
           </Text>
         </View>
       )}
